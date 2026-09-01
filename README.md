@@ -12,7 +12,8 @@ El repositorio contiene un MVP funcional con:
 - vista previa del CV actualizada en tiempo real;
 - navegacion con mouse, teclado y comandos opcionales;
 - interfaz y documento en espanol o ingles;
-- descarga local de un PDF A4 con texto seleccionable;
+- tres plantillas de CV con configuracion visual controlada;
+- descarga local de un PDF A4 con texto seleccionable por plantilla;
 - layout responsive para desktop, tablet y mobile;
 - pruebas automatizadas de estado, navegacion, preview, formato y PDF.
 
@@ -62,6 +63,30 @@ La identidad visual usa rutas, prompts, tipografia monoespaciada, separadores y 
 
 Los datos se conservan al cambiar entre secciones mientras la pestana permanezca abierta. El indicador de progreso es orientativo y nunca bloquea la descarga de un CV incompleto.
 
+## Plantillas y formato
+
+La aplicacion mantiene un unico `CVData` y separa su presentacion. Cambiar de plantilla modifica la forma del documento, pero nunca modifica el contenido escrito, los idiomas ni el progreso.
+
+| Plantilla | Caracteristicas | Compatibilidad ATS |
+| --- | --- | --- |
+| Harvard Classic | Una columna, monocromatica, sin foto ni configuracion decorativa | Alta orientacion |
+| Minimal Professional | Acento validado, cabecera, densidad y orden de secciones | Alta orientacion |
+| Creative Portfolio | Foto local opcional, acento, cabecera visual y proyectos destacados | Puede ser menor con algunos ATS |
+
+La seccion **Diseno** permite elegir una plantilla y muestra solo los controles compatibles con ella. Las opciones disponibles pueden incluir color de acento, variante de cabecera, densidad, separadores y orden del contenido.
+
+El orden solo afecta las secciones del documento: perfil, experiencia, educacion, habilidades y proyectos. La cabecera, el contacto y la navegacion de la aplicacion permanecen fuera de ese orden.
+
+### Colores
+
+Las plantillas personalizables ofrecen una paleta inicial y un selector de color. Los valores se validan contra el fondo blanco del documento para evitar combinaciones ilegibles. No se permite CSS libre ni estilos arbitrarios.
+
+### Foto local
+
+Creative Portfolio acepta opcionalmente imagenes JPG, PNG o WebP de hasta 3 MB. La foto se valida en el navegador, se mantiene en memoria mediante una `ObjectURL` y se utiliza en el preview y el PDF local.
+
+La imagen nunca se sube, persiste, registra, incluye en una URL ni envia a un servicio externo. La `ObjectURL` se revoca al reemplazar o quitar la foto. Como el MVP no tiene persistencia, tambien desaparece al recargar la pestana.
+
 ## Secciones y campos
 
 | Seccion | Contenido |
@@ -89,6 +114,7 @@ Todas las opciones visuales y los comandos actualizan la misma seccion activa.
 | `/skills` | Habilidades |
 | `/projects` | Proyectos |
 | `/contact` | Contacto |
+| `/design` | Diseno de CV |
 | `/cv` | Vista dedicada del CV |
 | `/help` | Ayuda |
 
@@ -114,9 +140,11 @@ La aplicacion separa dos configuraciones:
 
 Ambas admiten espanol e ingles. Cambiar el idioma del documento no traduce ni modifica el texto escrito por el usuario.
 
-## PDF Harvard Classic
+## PDF y renderizado por plantilla
 
-La descarga se genera con `@react-pdf/renderer` y tiene las siguientes caracteristicas:
+La descarga se genera localmente con `@react-pdf/renderer`. El preview HTML y el PDF usan el mismo `CVData`, `CVPresentation`, idioma del documento y reglas de visibilidad, aunque DOM y PDF utilizan renderers separados.
+
+Todos los templates priorizan:
 
 - pagina A4;
 - texto seleccionable;
@@ -126,6 +154,8 @@ La descarga se genera con `@react-pdf/renderer` y tiene las siguientes caracteri
 - saltos de pagina controlados para reducir encabezados o entradas aisladas;
 - soporte de caracteres largos mediante puntos de corte suaves;
 - contenido y fechas adaptados al idioma elegido para el documento.
+
+Harvard Classic conserva las reglas especificas de [`harvard-cv`](./.opencode/skills/harvard-cv/SKILL.md). Las reglas comunes del sistema viven en [`cv-templates`](./.opencode/skills/cv-templates/SKILL.md).
 
 El modulo de PDF se carga de forma diferida al abrir la seccion **CV**, evitando incluir el motor completo en la carga inicial de la aplicacion.
 
@@ -171,7 +201,8 @@ terminal-cv-builder/
 |   |-- sections/           # Formularios de cada seccion
 |   |-- state/              # Estado tipado, reducer, contexto y acciones
 |   |-- test/               # Configuracion comun de pruebas
-|   |-- types/              # Modelo de dominio del CV
+|   |-- templates/          # Registry, capacidades, colores y fotos locales
+|   |-- types/              # Modelo de dominio del CV y presentacion
 |   |-- App.tsx             # Navegacion, layout y orquestacion principal
 |   |-- index.css           # Sistema visual y breakpoints responsive
 |   `-- main.tsx            # Entrada de React
@@ -185,8 +216,8 @@ terminal-cv-builder/
 
 1. `CVProvider` crea el estado con `useReducer`.
 2. Los formularios despachan acciones tipadas para actualizar una parte del modelo.
-3. `HarvardPreview` renderiza el mismo estado como documento HTML.
-4. `HarvardPdfDocument` transforma esos datos al documento A4 descargable.
+3. `CVPreview` selecciona el renderer HTML del template activo.
+4. `CVPdfDocument` selecciona el renderer PDF del template activo.
 5. Los formateadores compartidos normalizan fechas, enlaces, entradas visibles y nombres de archivo.
 
 La navegacion nunca reemplaza el modelo del CV; solo cambia la seccion activa.
@@ -246,6 +277,10 @@ La suite cubre, entre otros casos:
 - fechas, URLs, nombres de archivo y secciones vacias;
 - estructura y contenido del PDF;
 - calculo orientativo del progreso.
+- cambio de template y preservacion de `CVData`;
+- capacidades, colores y orden de secciones;
+- preview y PDF de plantillas personalizadas;
+- validacion y aislamiento de fotos locales.
 
 ## Build y despliegue
 
@@ -272,7 +307,7 @@ El MVP no incluye:
 - almacenamiento local o remoto;
 - traduccion automatica del contenido;
 - reescritura con inteligencia artificial;
-- multiples plantillas;
+- plantillas adicionales fuera de Harvard Classic, Minimal Professional y Creative Portfolio;
 - importacion desde LinkedIn u otros servicios;
 - fotografia, edad, documento, estado civil o domicilio completo obligatorios;
 - cartas de presentacion;

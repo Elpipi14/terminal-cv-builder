@@ -1,6 +1,8 @@
 import { pdf } from '@react-pdf/renderer'
 import { describe, expect, it } from 'vitest'
 import { HarvardPdfDocument } from './HarvardPdf'
+import { CVPdfDocument } from './TemplatePdf'
+import { createDefaultPresentation } from '../templates/registry'
 import type { CVData } from '../types/cv'
 
 const fictionalCV: CVData = {
@@ -27,6 +29,14 @@ const fictionalCV: CVData = {
 describe('Harvard PDF', () => {
   it('generates a local PDF blob', async () => {
     const blob = await pdf(<HarvardPdfDocument data={fictionalCV} cvLanguage="es" />).toBlob()
+
+    expect(blob.type).toBe('application/pdf')
+    expect(blob.size).toBeGreaterThan(500)
+  })
+
+  it('generates a PDF using the selected non-Harvard template', async () => {
+    const presentation = createDefaultPresentation('minimal-professional')
+    const blob = await pdf(<CVPdfDocument data={fictionalCV} presentation={presentation} cvLanguage="es" />).toBlob()
 
     expect(blob.type).toBe('application/pdf')
     expect(blob.size).toBeGreaterThan(500)

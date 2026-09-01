@@ -1,5 +1,45 @@
 export type Language = 'es' | 'en'
 
+export type TemplateId = 'harvard-classic' | 'minimal-professional' | 'creative-portfolio'
+export type AtsCompatibility = 'high' | 'medium'
+export type HeaderVariant = 'centered' | 'compact' | 'split' | 'stacked'
+export type Density = 'comfortable' | 'compact'
+export type SeparatorStyle = 'line' | 'quiet' | 'accent'
+export type DocumentSection = 'summary' | 'experience' | 'education' | 'skills' | 'projects'
+
+export interface LocalPhoto {
+  file: File
+  objectUrl: string
+}
+
+export interface HarvardSettings {
+  headerVariant: 'centered'
+  density: Density
+  separatorStyle: 'line'
+}
+
+export interface MinimalSettings {
+  accentColor: string
+  headerVariant: 'centered' | 'compact'
+  density: Density
+  separatorStyle: 'line' | 'quiet'
+  sectionOrder: DocumentSection[]
+}
+
+export interface CreativeSettings {
+  accentColor: string
+  headerVariant: 'split' | 'stacked'
+  density: Density
+  separatorStyle: 'line' | 'accent'
+  sectionOrder: DocumentSection[]
+  photo?: LocalPhoto
+}
+
+export type CVPresentation =
+  | { templateId: 'harvard-classic'; settings: HarvardSettings }
+  | { templateId: 'minimal-professional'; settings: MinimalSettings }
+  | { templateId: 'creative-portfolio'; settings: CreativeSettings }
+
 export type Section =
   | 'about'
   | 'experience'
@@ -7,6 +47,7 @@ export type Section =
   | 'skills'
   | 'projects'
   | 'contact'
+  | 'design'
   | 'cv'
   | 'help'
 
@@ -75,6 +116,7 @@ export interface CVData {
 
 export interface AppState {
   data: CVData
+  presentation: CVPresentation
   activeSection: Section
   lastEditorSection: EditorSection
   uiLanguage: Language

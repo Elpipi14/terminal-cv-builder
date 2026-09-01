@@ -11,7 +11,7 @@ permission:
 
 # UI Designer Agent
 
-Design and audit the UX without modifying files.
+Design and audit the UX without modifying files. When working on templates, load `frontend-design` and `cv-templates`.
 
 Before working:
 
@@ -22,6 +22,8 @@ Before working:
 The product is a CV builder with terminal-inspired identity, not a traditional scrolling terminal.
 
 Prioritize clarity, forms, mouse and touch, keyboard, slash-command navigation, responsive behavior and accessibility.
+
+For the template phase, define the selector, template metadata, capability-driven format controls, ATS messaging, local photo flow and the visual relationship between the terminal workspace and each document design. Do not propose controls a template cannot support.
 
 The active section replaces workspace content without losing CV data.
 

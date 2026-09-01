@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type HTMLInputTypeAttribute } from 'react'
 import { translations } from '../i18n/translations'
 import { useCV } from '../state/useCV'
+import { DesignEditor } from './DesignEditor'
 
 interface FieldProps {
   id: string
@@ -66,6 +67,7 @@ export function SectionEditor() {
   }
 
   if (activeSection === 'cv') return null
+  if (activeSection === 'design') return <DesignEditor />
 
   if (activeSection === 'about') {
     return (
@@ -239,7 +241,7 @@ export function SectionEditor() {
       <p className="section-lead">{t.helpTitle}</p>
       <p>{t.helpText}</p>
       <ul>
-        {['/about', '/experience', '/skills', '/projects', '/education', '/contact', '/cv', '/help'].map((command) => (
+        {['/about', '/experience', '/skills', '/projects', '/education', '/contact', '/design', '/cv', '/help'].map((command) => (
           <li key={command}><code>{command}</code></li>
         ))}
       </ul>

@@ -35,6 +35,10 @@ Use clearly fictional development data.
 
 Maintain one coherent typed CV model. Changing the active section must not destroy entered data.
 
+Template presentation is separate from `CVData`. Template settings must be capability-driven, and changing a template must not rewrite authored content, languages or progress.
+
+Photos are optional local presentation data only. They must never be uploaded or persisted, and temporary object URLs must be revoked when photos are replaced or removed.
+
 Do not introduce Redux, Zustand or another state library unless real complexity demonstrates a need.
 
 ## Navigation
@@ -114,6 +118,8 @@ Available project subagents:
 - `@cv-pdf`
 - `@tester`
 - `@reviewer`
+
+For template work, use `.opencode/skills/cv-templates/SKILL.md`. `harvard-cv` remains specific to Harvard Classic; preview and PDF renderers may be separate but must receive the same data, presentation and document language.
 
 Workflow arrows are recommendations only. The user or a primary OpenCode agent decides which subagent to invoke. Use only the agents necessary for the task.
 

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
-import { HarvardPreview } from './cv/HarvardPreview'
+import { CVPreview } from './cv/CVPreview'
 import { translations } from './i18n/translations'
 import { SectionEditor } from './sections/SectionEditor'
 import { useCV } from './state/useCV'
 import { calculateProgress } from './state/cvReducer'
 import type { Language, Section } from './types/cv'
 
-const navigation: Section[] = ['about', 'experience', 'education', 'skills', 'projects', 'contact', 'cv', 'help']
+const navigation: Section[] = ['about', 'experience', 'education', 'skills', 'projects', 'contact', 'design', 'cv', 'help']
 const commands: Record<string, Section> = {
   '/about': 'about',
   '/experience': 'experience',
@@ -14,13 +14,14 @@ const commands: Record<string, Section> = {
   '/skills': 'skills',
   '/projects': 'projects',
   '/contact': 'contact',
+  '/design': 'design',
   '/cv': 'cv',
   '/help': 'help',
 }
 
-const HarvardPdfDownload = lazy(async () => {
-  const module = await import('./cv/HarvardPdf')
-  return { default: module.HarvardPdfDownload }
+const CVPdfDownload = lazy(async () => {
+  const module = await import('./cv/TemplatePdf')
+  return { default: module.CVPdfDownload }
 })
 
 function LanguageControl({ id, label, value, onChange }: { id: string; label: string; value: Language; onChange: (language: Language) => void }) {
@@ -154,14 +155,14 @@ function App() {
             {state.activeSection === 'cv' && (
               <span className="pdf-status" aria-live="polite">
                 <Suspense fallback={<span>{t.preparingPdf}</span>}>
-                  <HarvardPdfDownload data={state.data} cvLanguage={state.cvLanguage} uiLanguage={state.uiLanguage} className="primary-action" />
+                   <CVPdfDownload data={state.data} presentation={state.presentation} cvLanguage={state.cvLanguage} uiLanguage={state.uiLanguage} className="primary-action" />
                 </Suspense>
               </span>
             )}
             <button type="button" className="mobile-back" onClick={closeMobilePreview}>{t.editor}</button>
           </div>
           <div className="paper-frame">
-            <HarvardPreview data={state.data} cvLanguage={state.cvLanguage} className="harvard-preview" />
+            <CVPreview data={state.data} presentation={state.presentation} cvLanguage={state.cvLanguage} className="cv-preview" />
           </div>
         </aside>
       </main>

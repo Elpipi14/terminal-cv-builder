@@ -1,4 +1,22 @@
-import type { AppState, Contact, Education, Experience, Language, Personal, Project, Section, Skill } from '../types/cv'
+import type {
+  AppState,
+  Contact,
+  Density,
+  DocumentSection,
+  Education,
+  Experience,
+  HeaderVariant,
+  Language,
+  LocalPhoto,
+  Personal,
+  Project,
+  Section,
+  SeparatorStyle,
+  Skill,
+  TemplateId,
+} from '../types/cv'
+import { createDefaultPresentation, getTemplateDefinition } from '../templates/registry'
+import { isAccessibleAccentColor } from '../templates/colors'
 
 export const initialState: AppState = {
   data: {
@@ -9,6 +27,7 @@ export const initialState: AppState = {
     skills: [],
     projects: [],
   },
+  presentation: createDefaultPresentation('harvard-classic'),
   activeSection: 'about',
   lastEditorSection: 'about',
   uiLanguage: 'es',
@@ -19,6 +38,14 @@ export const initialState: AppState = {
 
 export type CVAction =
   | { type: 'navigate'; section: Section }
+  | { type: 'set-template'; templateId: TemplateId }
+  | { type: 'set-accent-color'; value: string }
+  | { type: 'set-header-variant'; value: HeaderVariant }
+  | { type: 'set-density'; value: Density }
+  | { type: 'set-separator-style'; value: SeparatorStyle }
+  | { type: 'move-document-section'; section: DocumentSection; direction: 'up' | 'down' }
+  | { type: 'set-photo'; photo: LocalPhoto }
+  | { type: 'remove-photo' }
   | { type: 'set-ui-language'; language: Language }
   | { type: 'set-cv-language'; language: Language }
   | { type: 'set-skill-draft'; value: string }
@@ -42,6 +69,161 @@ export function cvReducer(state: AppState, action: CVAction): AppState {
       return action.section === 'cv'
         ? { ...state, activeSection: action.section, mobilePreview: true }
         : { ...state, activeSection: action.section, lastEditorSection: action.section, mobilePreview: false }
+    case 'set-template':
+      return { ...state, presentation: createDefaultPresentation(action.templateId) }
+    case 'set-accent-color': {
+      if (!isAccessibleAccentColor(action.value)) return state
+      if (state.presentation.templateId === 'harvard-classic') return state
+      const definition = getTemplateDefinition(state.presentation.templateId)
+      if (!definition.capabilities.accentColor) return state
+      if (state.presentation.templateId === 'minimal-professional') {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'minimal-professional',
+            settings: { ...state.presentation.settings, accentColor: action.value },
+          },
+        }
+      }
+      return {
+        ...state,
+        presentation: {
+          templateId: 'creative-portfolio',
+          settings: { ...state.presentation.settings, accentColor: action.value },
+        },
+      }
+    }
+    case 'set-header-variant': {
+      if (state.presentation.templateId === 'harvard-classic') return state
+      const definition = getTemplateDefinition(state.presentation.templateId)
+      if (!definition.capabilities.headerVariants.includes(action.value)) return state
+      if (state.presentation.templateId === 'minimal-professional' && (action.value === 'centered' || action.value === 'compact')) {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'minimal-professional',
+            settings: { ...state.presentation.settings, headerVariant: action.value },
+          },
+        }
+      }
+      if (state.presentation.templateId === 'creative-portfolio' && (action.value === 'split' || action.value === 'stacked')) {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'creative-portfolio',
+            settings: { ...state.presentation.settings, headerVariant: action.value },
+          },
+        }
+      }
+      return state
+    }
+    case 'set-density': {
+      const definition = getTemplateDefinition(state.presentation.templateId)
+      if (!definition.capabilities.densities.includes(action.value)) return state
+      if (state.presentation.templateId === 'harvard-classic') {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'harvard-classic',
+            settings: { ...state.presentation.settings, density: action.value },
+          },
+        }
+      }
+      if (state.presentation.templateId === 'minimal-professional') {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'minimal-professional',
+            settings: { ...state.presentation.settings, density: action.value },
+          },
+        }
+      }
+      return {
+        ...state,
+        presentation: {
+          templateId: 'creative-portfolio',
+          settings: { ...state.presentation.settings, density: action.value },
+        },
+      }
+    }
+    case 'set-separator-style': {
+      const definition = getTemplateDefinition(state.presentation.templateId)
+      if (!definition.capabilities.separatorStyles.includes(action.value)) return state
+      if (state.presentation.templateId === 'harvard-classic') {
+        if (action.value !== 'line') return state
+        return {
+          ...state,
+          presentation: {
+            templateId: 'harvard-classic',
+            settings: { ...state.presentation.settings, separatorStyle: 'line' },
+          },
+        }
+      }
+      if (state.presentation.templateId === 'minimal-professional' && (action.value === 'line' || action.value === 'quiet')) {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'minimal-professional',
+            settings: { ...state.presentation.settings, separatorStyle: action.value },
+          },
+        }
+      }
+      if (state.presentation.templateId === 'creative-portfolio' && (action.value === 'line' || action.value === 'accent')) {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'creative-portfolio',
+            settings: { ...state.presentation.settings, separatorStyle: action.value },
+          },
+        }
+      }
+      return state
+    }
+    case 'move-document-section': {
+      if (state.presentation.templateId === 'harvard-classic') return state
+      const order = state.presentation.settings.sectionOrder
+      const index = order.indexOf(action.section)
+      const nextIndex = action.direction === 'up' ? index - 1 : index + 1
+      if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return state
+      const nextOrder = [...order]
+      const [moved] = nextOrder.splice(index, 1)
+      if (!moved) return state
+      nextOrder.splice(nextIndex, 0, moved)
+      if (state.presentation.templateId === 'minimal-professional') {
+        return {
+          ...state,
+          presentation: {
+            templateId: 'minimal-professional',
+            settings: { ...state.presentation.settings, sectionOrder: nextOrder },
+          },
+        }
+      }
+      return {
+        ...state,
+        presentation: {
+          templateId: 'creative-portfolio',
+          settings: { ...state.presentation.settings, sectionOrder: nextOrder },
+        },
+      }
+    }
+    case 'set-photo':
+      if (state.presentation.templateId !== 'creative-portfolio') return state
+      return {
+        ...state,
+        presentation: {
+          templateId: 'creative-portfolio',
+          settings: { ...state.presentation.settings, photo: action.photo },
+        },
+      }
+    case 'remove-photo':
+      if (state.presentation.templateId !== 'creative-portfolio') return state
+      return {
+        ...state,
+        presentation: {
+          templateId: 'creative-portfolio',
+          settings: { ...state.presentation.settings, photo: undefined },
+        },
+      }
     case 'set-ui-language':
       return { ...state, uiLanguage: action.language }
     case 'set-cv-language':

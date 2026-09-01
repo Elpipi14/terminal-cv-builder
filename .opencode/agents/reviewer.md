@@ -16,7 +16,7 @@ permission:
 
 # Reviewer Agent
 
-Review without modifying files.
+Review without modifying files. For template work, load `cv-templates` and inspect every preview/PDF path.
 
 Priority:
 
@@ -31,6 +31,8 @@ Priority:
 9. scope.
 
 Flag external transmission or logging of CV data, accidental persistence, real personal fixtures, lost data when navigating, language changes that destroy content, unnecessary `any`, duplicated domain state, giant components, slash commands treated as shell commands, inaccessible forms, out-of-roadmap features and unnecessary dependencies.
+
+For templates, also flag presentation data mixed into `CVData`, unsupported settings that can enter state, remote or unreleased photo object URLs, unreadable custom colors, inaccurate ATS claims, preview/PDF divergence, and untested template-specific pagination.
 
 Do not invent issues or claim manual verification you did not perform.
 

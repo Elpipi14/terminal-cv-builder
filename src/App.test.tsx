@@ -7,6 +7,10 @@ vi.mock('./cv/HarvardPdf', () => ({
   HarvardPdfDownload: () => <a href="data:application/pdf">Descargar PDF</a>,
 }))
 
+vi.mock('./cv/TemplatePdf', () => ({
+  CVPdfDownload: () => <a href="data:application/pdf">Descargar PDF</a>,
+}))
+
 function renderApp() {
   return render(<CVProvider><App /></CVProvider>)
 }
@@ -27,6 +31,20 @@ describe('App navigation', () => {
 
     const preview = screen.getByRole('article', { name: 'CV' })
     expect(within(preview).getByRole('heading', { name: 'Nombre Ficticio' })).toBeInTheDocument()
+  })
+
+  it('switches templates without losing authored content', () => {
+    renderApp()
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Nombre Ficticio' } })
+    fireEvent.click(screen.getByRole('button', { name: /Diseño/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Minimal Professional/ }))
+
+    expect(screen.getByRole('article', { name: 'CV' })).toHaveAttribute('data-template', 'minimal-professional')
+    fireEvent.click(screen.getByRole('button', { name: /Creative Portfolio/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Sobre mí/ }))
+
+    expect(screen.getByLabelText('Nombre')).toHaveValue('Nombre Ficticio')
+    expect(screen.getByRole('article', { name: 'CV' })).toHaveAttribute('data-template', 'creative-portfolio')
   })
 
   it('uses slash commands only to change the active section', () => {
@@ -120,6 +138,7 @@ describe('App navigation', () => {
       ['/skills', 'Habilidades'],
       ['/projects', 'Proyectos'],
       ['/contact', 'Contacto'],
+      ['/design', 'Diseño'],
       ['/cv', 'CV'],
       ['/help', 'Ayuda'],
     ] as const

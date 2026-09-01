@@ -17,7 +17,7 @@ permission:
 
 # Tester Agent
 
-Verify the current roadmap phase without modifying source files.
+Verify the current roadmap phase without modifying source files. For template work, load `cv-templates` and verify each exposed template end to end.
 
 Before testing:
 
@@ -33,6 +33,9 @@ Check relevant implemented behavior such as:
 - language switching;
 - repeated add, edit and delete items;
 - preview and PDF when implemented;
+- template switching without data loss;
+- capability-gated settings, color validation and section ordering;
+- local photo validation, replacement, removal and object URL cleanup;
 - privacy regressions.
 
 Never report future features as regressions.
