@@ -22,7 +22,7 @@
 
 html { min-width: 320px; background: #0a0f13; }
 
-body { margin: 0; min-width: 320px; min-height: 100vh; }
+body { margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; }
 
 button, input, textarea, select { font: inherit; }
 
@@ -104,8 +104,8 @@ progress::-webkit-progress-value { background: var(--signal); }
 
 .workspace { display: grid; grid-template-columns: minmax(360px, .78fr) minmax(480px, 1.22fr); border-top: 1px solid var(--line); }
 .editor-panel, .preview-panel { min-width: 0; }
-.editor-panel { padding: 20px clamp(20px, 2.4vw, 38px) 36px 2px; overflow: auto; max-height: calc(100vh - 210px); }
-.preview-panel { padding: 20px 0 32px clamp(20px, 2.4vw, 38px); max-height: calc(100vh - 210px); overflow: auto; border-left: 1px solid var(--line); }
+.editor-panel { padding: 20px clamp(20px, 2.4vw, 38px) 36px 2px; overflow-x: hidden; overflow-y: auto; max-height: calc(100vh - 210px); }
+.preview-panel { padding: 20px 0 32px clamp(20px, 2.4vw, 38px); max-height: calc(100vh - 210px); overflow-x: hidden; overflow-y: auto; border-left: 1px solid var(--line); }
 .panel-title { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; margin-bottom: 25px; color: var(--muted); font-size: .7rem; letter-spacing: .05em; }
 .panel-title::after { content: ''; order: 1; height: 1px; min-width: 20px; flex: 1; background: var(--line-soft); }
 .panel-title .panel-index { color: #586971; font-size: .62rem; }
@@ -148,7 +148,7 @@ fieldset > button { color: var(--danger) !important; }
 .editor-panel code { color: var(--signal); }
 .form-message { margin: -10px 0 16px !important; color: var(--amber) !important; }
 
-.paper-frame { background: var(--paper-stage); padding: clamp(18px, 3vw, 42px); }
+.paper-frame { width: 100%; min-width: 0; overflow: hidden; background: var(--paper-stage); padding: clamp(18px, 3vw, 42px); }
 .cv-preview { box-shadow: 0 18px 55px rgba(0,0,0,.38); }
 .cv-ready { display: grid; gap: 20px; color: var(--muted); line-height: 1.6; }
 .primary-action { display: inline-flex; justify-content: center; text-align: center; background: var(--signal); color: #09110f; padding: 13px 18px; font-weight: 700; text-decoration: none; }
@@ -244,6 +244,7 @@ fieldset > button { color: var(--danger) !important; }
 .creative-preview.separator-line .template-entry { border-left-color: #cbd3d0; }
 .creative-preview.density-compact .template-section { margin-top: 10px; }
 .creative-preview.density-compact .template-entry { margin-bottom: 9px; }
+.template-preview .template-contact, .template-preview .template-entry, .template-preview .template-section { min-width: 0; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 14px; color: var(--muted); font-size: .62rem; letter-spacing: .08em; }
 
@@ -255,8 +256,12 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
   .editor-panel, .preview-panel { min-height: 520px; max-height: calc(100vh - 260px); }
   .editor-panel { padding-right: 22px; }
   .preview-panel { padding-left: 22px; }
-  .paper-frame { padding: clamp(10px, 3vw, 24px); overflow: auto; }
-  .cv-preview { min-width: 0 !important; min-height: auto !important; aspect-ratio: 210 / 297; padding: 8vw 7vw !important; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .editor-panel .template-option { grid-template-columns: 42px minmax(0, 1fr); }
+  .template-ats { grid-column: 2; white-space: normal; }
+  .paper-frame { padding: clamp(10px, 3vw, 24px); overflow-x: hidden; overflow-y: visible; }
+  .harvard-document, .template-preview { min-width: 0 !important; min-height: auto !important; aspect-ratio: 210 / 297; }
+  .harvard-document { padding: 8vw 7vw !important; }
 }
 
 @media (max-width: 680px) {
@@ -268,6 +273,10 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
   .workspace.mobile-show-preview .editor-panel { display: none; }
   .workspace.mobile-show-preview .preview-panel { border-top: 0; }
   .workspace.mobile-show-preview .mobile-back { display: inline-flex; }
+  .minimal-header:not(.header-centered), .creative-header.header-split { flex-direction: column; align-items: flex-start; }
+  .minimal-header:not(.header-centered) .template-contact { max-width: 100%; text-align: left; }
+  .creative-header.header-split .creative-identity { width: 100%; }
+  .creative-header.header-split .creative-photo { margin: 0; }
 }
 
 @media (max-width: 560px) {

@@ -110,6 +110,41 @@ describe('App navigation', () => {
     expect(screen.queryByLabelText('Empresa')).not.toBeInTheDocument()
   })
 
+  it('adds repeated content when randomUUID is unavailable in an insecure context', () => {
+    const originalCrypto = globalThis.crypto
+    let nextRandomValue = 0
+    vi.stubGlobal('crypto', {
+      getRandomValues(values: Uint32Array) {
+        values[0] = nextRandomValue++
+        values[1] = nextRandomValue++
+        return values
+      },
+    } as unknown as Crypto)
+
+    try {
+      renderApp()
+      fireEvent.click(screen.getByRole('button', { name: /Experiencia/ }))
+      fireEvent.click(screen.getByRole('button', { name: 'Agregar experiencia' }))
+      expect(screen.getByLabelText('Empresa')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Educación' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Agregar estudio' }))
+      expect(screen.getByLabelText('Institución')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Proyectos' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Agregar proyecto' }))
+      expect(screen.getByLabelText('Nombre del proyecto')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Habilidades' }))
+      const skillInput = screen.getByLabelText('Agregar habilidad')
+      fireEvent.change(skillInput, { target: { value: 'Habilidad de prueba' } })
+      fireEvent.submit(skillInput.closest('form')!)
+      expect(within(screen.getByRole('list', { name: 'Habilidades' })).getByText('Habilidad de prueba')).toBeInTheDocument()
+    } finally {
+      vi.stubGlobal('crypto', originalCrypto)
+    }
+  })
+
   it('preserves an unsubmitted skill draft after section changes', () => {
     renderApp()
     fireEvent.click(screen.getByRole('button', { name: /Habilidades/ }))

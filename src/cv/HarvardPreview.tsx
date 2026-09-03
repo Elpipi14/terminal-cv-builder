@@ -83,7 +83,7 @@ export function HarvardPreview({ data, cvLanguage, className }: HarvardPreviewPr
   if (hasText(data.contact.portfolio)) contactItems.push(<WebLink key="portfolio" value={data.contact.portfolio} />)
 
   return (
-    <article className={className} style={styles.document} aria-label={t.cv} lang={cvLanguage}>
+    <article className={`${className ?? ''} harvard-document`} style={styles.document} aria-label={t.cv} lang={cvLanguage}>
       {(hasText(fullName) || hasText(data.personal.professionalTitle) || contactItems.length > 0) && (
         <header style={styles.header}>
           {hasText(fullName) && <h1 style={styles.name}>{fullName}</h1>}

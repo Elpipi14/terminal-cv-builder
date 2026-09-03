@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type HTMLInputTypeAttribute } from 'react'
 import { translations } from '../i18n/translations'
+import { createLocalId } from '../state/createId'
 import { useCV } from '../state/useCV'
 import { DesignEditor } from './DesignEditor'
 
@@ -40,7 +41,7 @@ export function SectionEditor() {
       setSkillMessage(t.duplicateSkill)
       return
     }
-    dispatch({ type: 'add-skill', skill: { id: crypto.randomUUID(), name } })
+    dispatch({ type: 'add-skill', skill: { id: createLocalId('skill'), name } })
     setSkillMessage('')
   }
 
@@ -49,19 +50,19 @@ export function SectionEditor() {
   }
 
   function addExperience() {
-    const id = crypto.randomUUID()
+    const id = createLocalId('experience')
     dispatch({ type: 'add-experience', entry: { id, company: '', role: '', location: '', startDate: '', endDate: '', current: false, description: '', achievements: '' } })
     focusField(`experience-${id}-company`)
   }
 
   function addEducation() {
-    const id = crypto.randomUUID()
+    const id = createLocalId('education')
     dispatch({ type: 'add-education', entry: { id, institution: '', degree: '', location: '', startDate: '', endDate: '', details: '' } })
     focusField(`education-${id}-institution`)
   }
 
   function addProject() {
-    const id = crypto.randomUUID()
+    const id = createLocalId('project')
     dispatch({ type: 'add-project', entry: { id, name: '', description: '', technologies: '', link: '', repository: '' } })
     focusField(`project-${id}-name`)
   }
